@@ -1,0 +1,54 @@
+{% extends 'profile_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block page_subtitle %}Your Order{% endblock %}
+
+{% block maincontent %}
+<h2 class="text-center alert alert-info">My Order Infos</h2>
+<div class="container">
+    <div class="row">
+        <div class="col mx-auto alert alert-success table-responsive">
+            <table class="table table-dark table-borderless align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Product</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">image</th>
+                        <th scope="col">phone</th>
+                        <th scope="col">address</th>
+                        <th scope="col">Is_paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in myorder %}
+
+                    <tr>
+                        <th scope="row">{{order.id}}</th>
+                        <td>{{order.product}}</td>
+                        <td>{{order.price}}</td>
+                        <td>{{order.total}}</td>
+                        <td><img src="{{order.image}}" height="50px" width="50px" alt=""></td>
+                        <td>{{order.phonel}}</td>
+                        <td>{{order.address}}</td>
+                        <td>
+                        {% if order.is_paid %}
+                        <p class="btn btn-success">Paid</p>
+                        {% else %}
+                        <a href="{% url 'initkhalti' order.id %}">
+                        <p class="btn btn-warning">Pay with khalti</p>
+                        </a>
+                        {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock maincontent %}

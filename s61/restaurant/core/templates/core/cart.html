@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% load cart_tag %}
+{% block title %}
+Cart
+{% endblock title %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+<div class="container mt-5 py-5">
+  <h3 class="mb-4 fw-semibold text-center">🛒 Your Shopping Cart</h3>
+  <div class="row">
+    <!-- CART ITEMS -->
+    <div class="col-lg-8">
+      {% for key,value in request.session.cart.items %}
+      <div class="cart-card d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <img src="{{value.image}}" alt="Chicken Momo" class="cart-item-img me-3">
+          <div>
+            <div class="cart-item-title">{{value.name}}</div>
+            <div class="text-muted small">रु.{{value.price}}</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="quantity-control d-flex align-items-center">
+            <a href="{% url 'item_decrement' value.product_id %}">
+              <button class="btn btn-outline-secondary btn-sm">−</button>
+            </a>
+            <input type="text" value="{{value.quantity}}" min="1" class="form-control form-control-sm mx-1">
+            <a href="{% url 'item_increment' value.product_id %}">
+              <button class="btn btn-outline-secondary btn-sm">+</button>
+            </a>
+          </div>
+          <div class="cart-item-price">रु.{{ value.price|multiply:value.quantity }}</div>
+          <div class="d-flex flex-column">
+            <a href="{% url 'item_clear' key %}">
+              <button class="btn btn-outline-danger btn-sm btn-remove">Remove</button>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% with vat=cart_total_amount|multiply:0.13 %}
+
+    <!-- ORDER SUMMARY -->
+    <div class="col-lg-4">
+      <div class="cart-summary">
+        <h5 class="fw-semibold mb-3">Order Summary</h5>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Subtotal</span>
+          <span>रु.{{cart_total_amount}}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Tax (13%)</span>
+          <span>रु.{{vat|floatformat:'2'}}</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between mb-3">
+          <strong>Total</strong>
+          <strong class="text-success">रु.{{cart_total_amount|add:vat}}</strong>
+        </div>
+        <button class="btn btn-success w-100 btn-checkout" data-bs-toggle="modal" data-bs-target="#exampleModal">Proceed
+          to Checkout</button>
+      </div>
+    </div>
+    {% endwith %}
+  </div>
+</div>
+
+<!-- modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5 fw-bold" id="exampleModalLabel">Confirm Order</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post" action="{% url 'my_order' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="recipient-name" class="col-form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" id="recipient-name">
+          </div>
+          <div class="mb-3">
+            <label for="message-text" class="col-form-label">Address</label>
+            <textarea name="address" class="form-control" id="message-text"></textarea>
+          </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Order</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  const myModal = document.getElementById('myModal')
+  const myInput = document.getElementById('myInput')
+
+  myModal.addEventListener('shown.bs.modal', () => {
+    myInput.focus()
+  })
+</script>
+{% endblock content %}
