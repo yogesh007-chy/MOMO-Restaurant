@@ -109,3 +109,15 @@ def cart_clear(request):
 @login_required(login_url="/users/login")
 def cart_detail(request):
     return render(request, 'core/cart.html')
+
+
+
+
+
+
+
+
+
+
+
+print('this is for github testing data')
